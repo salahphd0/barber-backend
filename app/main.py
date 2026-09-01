@@ -84,14 +84,20 @@ def get_all_bookings(db: Session = Depends(database.get_db)):
     return db.query(models.Booking).all()
 
 @app.patch("/admin/bookings/{booking_id}/status")
-def update_booking_status(booking_id: int, status: str, db: Session = Depends(database.get_db)):
+def update_booking_status(
+    booking_id: int, 
+    payload: schemas.StatusUpdate, # أو استبدلها بـ StatusUpdate مباشرة
+    db: Session = Depends(database.get_db)
+):
     booking = db.query(models.Booking).filter(models.Booking.id == booking_id).first()
     if not booking:
         raise HTTPException(status_code=404, detail="Booking not found")
-    booking.status = status
+    
+    booking.status = payload.status
     db.commit()
-    return {"message": "Status updated successfully"}
-
+    db.refresh(booking)
+    
+    return {"message": "Status updated successfully", "status": booking.status}
 @app.delete("/admin/bookings/{booking_id}")
 def delete_booking(booking_id: int, db: Session = Depends(database.get_db)):
     booking = db.query(models.Booking).filter(models.Booking.id == booking_id).first()

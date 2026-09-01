@@ -1,6 +1,8 @@
 from pydantic import BaseModel
 from datetime import datetime
 from typing import List, Optional
+class StatusUpdate(BaseModel):
+    status: str  # القيم المتوقعة: "confirmed" أو "rejected"
 
 class ServiceCreate(BaseModel):
     name: str
