@@ -10,14 +10,12 @@ class Service(Base):
     duration_minutes = Column(Integer, nullable=False)  # مدة الحلاقة بالدقائق
     price = Column(Integer, nullable=False)
 
-    # علاقة مع الحجوزات لتسهيل الاستعلامات ومنع مشاكل الحذف
     bookings = relationship("Booking", back_populates="service", cascade="all, delete-orphan")
 
 
 class AdminSchedule(Base):
     __tablename__ = "admin_schedules"
 
-    # تم تصحيح primary_primary إلى primary_key
     id = Column(Integer, primary_key=True, index=True)
     day_of_week = Column(Integer, nullable=False)
     start_time = Column(String, nullable=False)  # صيغة "HH:MM" مثل "09:00"
@@ -30,7 +28,7 @@ class Booking(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     customer_name = Column(String, nullable=False)
-    customer_phone = Column(String, nusllable=False)
+    customer_phone = Column(String, nullable=False)
     start_time = Column(DateTime, index=True, nullable=False)
     end_time = Column(DateTime, nullable=False)
     service_id = Column(Integer, ForeignKey("services.id", ondelete="CASCADE"), nullable=False)
