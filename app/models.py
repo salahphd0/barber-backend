@@ -17,9 +17,8 @@ class Service(Base):
 class AdminSchedule(Base):
     __tablename__ = "admin_schedules"
 
-    id = Column(Integer, primary_primary=True, index=True)
-    # ملاحظة: القياس المعياري لـ Python (datetime.weekday()):
-    # 0: الإثنين, 1: الثلاثاء, 2: الأربعاء, 3: الخميس, 4: الجمعة, 5: السبت, 6: الأحد
+    # تم تصحيح primary_primary إلى primary_key
+    id = Column(Integer, primary_key=True, index=True)
     day_of_week = Column(Integer, nullable=False)
     start_time = Column(String, nullable=False)  # صيغة "HH:MM" مثل "09:00"
     end_time = Column(String, nullable=False)    # صيغة "HH:MM" مثل "21:00"

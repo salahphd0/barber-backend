@@ -1,6 +1,7 @@
 from datetime import datetime, time, timedelta
 from sqlalchemy.orm import Session
 import models
+
 def check_time_conflict(db: Session, start_time: datetime, end_time: datetime) -> bool:
     """التحقق من وجود حجز يتعارض مع هذا التوقيت"""
     conflicts = db.query(models.Booking).filter(
@@ -10,8 +11,10 @@ def check_time_conflict(db: Session, start_time: datetime, end_time: datetime) -
     ).first()
     return conflicts is not None
 
+
 def generate_available_slots(db: Session, date_str: str, service_duration: int) -> list:
     selected_date = datetime.strptime(date_str, "%Y-%m-%d").date()
+    now = datetime.now()
 
     # --- أوقات العمل بنظام 24 ساعة ---
     WORK_START = time(11, 0)       # 11:00 صباحاً
@@ -33,13 +36,16 @@ def generate_available_slots(db: Session, date_str: str, service_duration: int) 
     while current_slot_start + timedelta(minutes=service_duration) <= day_end_limit:
         slot_end = current_slot_start + timedelta(minutes=service_duration)
 
-        # 1. استبعاد فترات الاستراحة
+        # 1. استبعاد المواعيد التي انتهت بالفعل إذا كان التاريخ هو تاريخ اليوم
+        is_past = current_slot_start < now
+
+        # 2. استبعاد فترات الاستراحة
         is_during_break = (current_slot_start < break_end_dt and slot_end > break_start_dt)
 
-        # 2. التحقق من عدم وجود حجز مسبق في هذا التوقيت
+        # 3. التحقق من عدم وجود حجز مسبق في هذا التوقيت
         has_booking_conflict = check_time_conflict(db, current_slot_start, slot_end)
 
-        if not is_during_break and not has_booking_conflict:
+        if not is_past and not is_during_break and not has_booking_conflict:
             available_slots.append(current_slot_start.strftime("%H:%M"))
 
         # الانتقال إلى الموعد التالي
