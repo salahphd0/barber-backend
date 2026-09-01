@@ -30,7 +30,7 @@ class Booking(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     customer_name = Column(String, nullable=False)
-    customer_phone = Column(String, nullable=False)
+    customer_phone = Column(String, nusllable=False)
     start_time = Column(DateTime, index=True, nullable=False)
     end_time = Column(DateTime, nullable=False)
     service_id = Column(Integer, ForeignKey("services.id", ondelete="CASCADE"), nullable=False)
